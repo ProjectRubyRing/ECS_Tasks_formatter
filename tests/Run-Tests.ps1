@@ -271,6 +271,8 @@ Test-Case 'AWS CLI: サービスからタスク定義を取得する (aws コマ
     $path = $env:PATH
     try {
         $env:PATH = $m + [IO.Path]::PathSeparator + $path
+        # AWS CLI での取得も、クリップボードの内容を取り込まない
+        if ($onWindows) { Set-Clipboard -Value $min.Replace('svc-a', 'svc-old') }
         $out = Join-Path $work 'aws.xlsx'
         $save = Join-Path $work 'saved'
         $r = Invoke-Tool 'Get-EcsTaskDefinition.ps1' @('-Cluster', 'c1', '-SaveDir', $save, '-OutputPath', $out, '-NoOpen')
@@ -305,13 +307,16 @@ if ($onWindows) {
         $b = Read-Book $out
         Assert-Equal 2 $b.Count
         Assert-True ((@($b[0].Cells.Values) -join ' ').Contains('基盤チーム')) 'クリップボードの日本語'
+        # ファイルの変換は、クリップボードにタスク定義があっても取り込まない
+        Set-Clipboard -Value $min.Replace('svc-a', 'svc-old')
         $out = Join-Path $work 'bat files.xlsx'
         $r = Invoke-Bat '3_JsonFilesToExcel.bat' "-NoOpen -OutputPath `"$out`" `"$(Join-Path $root 'samples')`""
         Assert-Equal 0 $r.Code $r.Out
         Assert-Equal 7 (Read-Book $out).Count
     }
     Test-Case '複数の取り込み: 本物のコンソールで、コピーを見張って Enter で作る (Windows のみ)' {
-        # 別のコンソールで起動し、クリップボードを 2 回変えてから、そのコンソールに Enter を送る
+        # 起動前の内容 (svc-old) が 1 件目にならないこと、起動後にコピーし直せば取り込むこと、同じ内容の 2 回目を飛ばすことを確かめる。
+        # 別のコンソールで起動し、クリップボードが空になってから順にコピーして、そのコンソールに Enter を送る
         $wrapper = Join-Path $work 'collect.ps1'
         $out = Join-Path $work 'collect.xlsx'
         $go = Join-Path $work 'go.txt'
@@ -334,18 +339,20 @@ public static class EcsKey {
 exit `$LASTEXITCODE
 "@
         [IO.File]::WriteAllText($wrapper, $code, [Text.UTF8Encoding]::new($true))
-        Set-Clipboard -Value $min
+        $old = $min.Replace('svc-a', 'svc-old')
+        Set-Clipboard -Value $old
         $p = Start-Process $shell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$wrapper`"" -PassThru -WindowStyle Hidden
         [void]$p.Handle
         try {
-            Start-Sleep -Seconds 8
-            Set-Clipboard -Value $min.Replace('svc-a', 'svc-b')
-            Start-Sleep -Seconds 2
+            for ($i = 0; $i -lt 100 -and (Get-Clipboard -Raw); $i++) { Start-Sleep -Milliseconds 200 }
+            Assert-True (-not (Get-Clipboard -Raw)) '起動前のクリップボードが残っています'
+            foreach ($t in $min, $old, $min) { Start-Sleep -Milliseconds 1500; Set-Clipboard -Value $t }
+            Start-Sleep -Milliseconds 1500
             [IO.File]::WriteAllText($go, '')
             Assert-True ($p.WaitForExit(30000)) 'Enter で終わりませんでした'
             Assert-Equal 0 $p.ExitCode '終了コード'
         } finally { if (-not $p.HasExited) { $p.Kill() } }
-        Assert-Equal '一覧|svc-a_3|svc-a_3_JSON|svc-b_3|svc-b_3_JSON' (@((Read-Book $out).Keys) -join '|')
+        Assert-Equal '一覧|svc-a_3|svc-a_3_JSON|svc-old_3|svc-old_3_JSON' (@((Read-Book $out).Keys) -join '|')
     }
     Test-Case 'bat は ASCII と CRLF、ps1 と psd1 は BOM 付き' {
         foreach ($f in Get-ChildItem $root -Filter *.bat) {

@@ -262,3 +262,13 @@ function Read-ClipboardText {
     }
     return ''
 }
+
+function Clear-ClipboardText {
+    # クリップボードを空にする。戻り値: 空にできたら $true (他のアプリが使っている瞬間は失敗するため、少し待ってやり直す)
+    param([int]$Retry = 10)
+    for ($i = 0; $i -lt $Retry; $i++) {
+        try { Set-Clipboard -Value $null -ErrorAction Stop; return $true } catch { Write-Verbose $_.Exception.Message }
+        Start-Sleep -Milliseconds 100
+    }
+    return $false
+}

@@ -4,6 +4,7 @@
 .DESCRIPTION
   -Clipboard : クリップボードの JSON を変換する。
   -Collect   : コピーするたびに取り込み、Enter でまとめて 1 つのブックにする (複数サービス用)。
+               起動したときにクリップボードを空にするので、起動前にコピーした内容は取り込まない。
   -Path      : 指定したファイル、またはフォルダの中の *.json と *.txt を変換する。
   指定なし   : input フォルダの *.json と *.txt を変換する。
   AWS には接続しない。Excel も使わずに .xlsx を作り、できたブックを既定のアプリで開く (config.psd1 の OpenOutput、または -NoOpen)。
@@ -45,6 +46,13 @@ function Read-CollectedClipboard {
     $last = $null
     if (-not $ClipboardProvider) {
         try { [void][Console]::KeyAvailable } catch { throw 'この画面ではキー入力を受け取れません。2_ClipboardToExcel_Multi.bat から起動してください。' }
+        # 起動前にコピーした内容を 1 件目として取り込まないよう、先に空にする。
+        # 読み飛ばすだけにすると、同じ内容をコピーし直しても変化が分からず、取り込めなくなる
+        $before = Read-ClipboardText -Retry 3
+        if (-not (Clear-ClipboardText)) { $last = $before }
+        Write-Host '準備ができました。タスク定義の JSON を 1 件ずつコピーしてください。コピーするだけで取り込みます。' -ForegroundColor Green
+        Write-Host '  (起動前にコピーした内容は取り込みません。必要なときはコピーし直してください)' -ForegroundColor DarkGray
+        Write-Host '  Enter: 取り込んだ分で Excel を作成    q: 作成せずに終了' -ForegroundColor Cyan
     }
     while ($true) {
         if ($ClipboardProvider) {
@@ -62,13 +70,11 @@ function Read-CollectedClipboard {
             $text = Read-ClipboardText -Retry 1
         }
         if ($text -and $text -cne $last) {
-            $isFirst = $null -eq $last
             $last = $text
-            # 起動前からあった無関係な内容には何も言わない
             if ($text -match '^[\s\uFEFF]*[\{\[]') {
                 try { [void](Add-SourceText $text 'クリップボード'); Write-Host ('  取り込み済み: {0} 件   続けてコピーするか、Enter で Excel を作成' -f $items.Count) }
                 catch { Write-Host ('  [NG] {0}' -f $_.Exception.Message) -ForegroundColor Red }
-            } elseif (-not $isFirst) { Write-Host '  JSON ではないコピーを無視しました。' -ForegroundColor DarkGray }
+            } else { Write-Host '  JSON ではないコピーを無視しました。' -ForegroundColor DarkGray }
         }
         if (-not $ClipboardProvider) { Start-Sleep -Milliseconds 300 }
     }
@@ -99,8 +105,6 @@ if (($Clipboard -or $Collect) -and $Path) { throw '-Clipboard と -Collect は�
 
 if ($Collect) {
     Write-Host '=== 複数の ECS タスク定義をクリップボードから集めて Excel にする ==='
-    Write-Host 'タスク定義の JSON を 1 件ずつコピーしてください。コピーするだけで取り込みます。'
-    Write-Host '  Enter: 取り込んだ分で Excel を作成    q: 作成せずに終了' -ForegroundColor Cyan
     if (-not (Read-CollectedClipboard)) { Write-Host '作成せずに終了しました。'; exit 1 }
 } elseif ($Clipboard) {
     Write-Host '=== クリップボードの ECS タスク定義を Excel にする ==='
