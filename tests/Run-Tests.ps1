@@ -290,18 +290,62 @@ Test-Case 'AWS CLI: サービスからタスク定義を取得する (aws コマ
 }
 
 if ($onWindows) {
+    function Invoke-Bat {
+        # bat を cmd で実行する。最後の pause で止まらないよう、標準入力は nul にする
+        param([string]$Bat, [string]$Arguments)
+        $log = Join-Path $work 'bat.log'
+        $p = Start-Process cmd.exe -ArgumentList "/d /s /c `"`"$(Join-Path $root $Bat)`" $Arguments < nul`"" -Wait -PassThru -NoNewWindow -RedirectStandardOutput $log
+        return @{ Code = $p.ExitCode; Out = [IO.File]::ReadAllText($log, [Text.Encoding]::GetEncoding(932)) }
+    }
     Test-Case 'bat: 本物のクリップボードと、ファイルの変換 (Windows のみ)' {
         Set-Clipboard -Value ([IO.File]::ReadAllText((Join-Path $root 'samples/02_intra-web_cli.json')))
         $out = Join-Path $work 'bat clip.xlsx'
-        $o = cmd /c "`"`"$(Join-Path $root '1_ClipboardToExcel.bat')`" -NoOpen -OutputPath `"$out`" < nul`"" 2>&1 | Out-String
-        Assert-Equal 0 $LASTEXITCODE $o
+        $r = Invoke-Bat '1_ClipboardToExcel.bat' "-NoOpen -OutputPath `"$out`""
+        Assert-Equal 0 $r.Code $r.Out
         $b = Read-Book $out
         Assert-Equal 2 $b.Count
         Assert-True ((@($b[0].Cells.Values) -join ' ').Contains('基盤チーム')) 'クリップボードの日本語'
         $out = Join-Path $work 'bat files.xlsx'
-        $o = cmd /c "`"`"$(Join-Path $root '3_JsonFilesToExcel.bat')`" -NoOpen -OutputPath `"$out`" `"$(Join-Path $root 'samples')`" < nul`"" 2>&1 | Out-String
-        Assert-Equal 0 $LASTEXITCODE $o
+        $r = Invoke-Bat '3_JsonFilesToExcel.bat' "-NoOpen -OutputPath `"$out`" `"$(Join-Path $root 'samples')`""
+        Assert-Equal 0 $r.Code $r.Out
         Assert-Equal 7 (Read-Book $out).Count
+    }
+    Test-Case '複数の取り込み: 本物のコンソールで、コピーを見張って Enter で作る (Windows のみ)' {
+        # 別のコンソールで起動し、クリップボードを 2 回変えてから、そのコンソールに Enter を送る
+        $wrapper = Join-Path $work 'collect.ps1'
+        $out = Join-Path $work 'collect.xlsx'
+        $go = Join-Path $work 'go.txt'
+        $code = @"
+Add-Type -TypeDefinition @'
+using System; using System.IO; using System.Threading; using System.Runtime.InteropServices;
+public static class EcsKey {
+  [StructLayout(LayoutKind.Explicit, Size = 20)] struct Rec {
+    [FieldOffset(0)] public ushort Type; [FieldOffset(4)] public int Down; [FieldOffset(8)] public ushort Repeat;
+    [FieldOffset(10)] public ushort Vk; [FieldOffset(12)] public ushort Scan; [FieldOffset(14)] public ushort Ch; [FieldOffset(16)] public uint Ctrl; }
+  [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
+  [DllImport("kernel32.dll", EntryPoint = "WriteConsoleInputW")] static extern bool WriteConsoleInput(IntPtr h, Rec[] r, uint n, out uint w);
+  public static void EnterWhen(string file) {
+    var t = new Thread(() => { while (!File.Exists(file)) Thread.Sleep(100); uint w;
+      WriteConsoleInput(GetStdHandle(-10), new[] { new Rec { Type = 1, Down = 1, Repeat = 1, Vk = 13, Scan = 28, Ch = 13 } }, 1, out w); });
+    t.IsBackground = true; t.Start(); } }
+'@
+[EcsKey]::EnterWhen('$go')
+& '$(Join-Path $root 'scripts/Convert-EcsTaskDefinition.ps1')' -Collect -NoOpen -OutputPath '$out'
+exit `$LASTEXITCODE
+"@
+        [IO.File]::WriteAllText($wrapper, $code, [Text.UTF8Encoding]::new($true))
+        Set-Clipboard -Value $min
+        $p = Start-Process $shell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$wrapper`"" -PassThru -WindowStyle Hidden
+        [void]$p.Handle
+        try {
+            Start-Sleep -Seconds 8
+            Set-Clipboard -Value $min.Replace('svc-a', 'svc-b')
+            Start-Sleep -Seconds 2
+            [IO.File]::WriteAllText($go, '')
+            Assert-True ($p.WaitForExit(30000)) 'Enter で終わりませんでした'
+            Assert-Equal 0 $p.ExitCode '終了コード'
+        } finally { if (-not $p.HasExited) { $p.Kill() } }
+        Assert-Equal '一覧|svc-a_3|svc-a_3_JSON|svc-b_3|svc-b_3_JSON' (@((Read-Book $out).Keys) -join '|')
     }
     Test-Case 'bat は ASCII と CRLF、ps1 と psd1 は BOM 付き' {
         foreach ($f in Get-ChildItem $root -Filter *.bat) {
