@@ -1,0 +1,7 @@
+# cmd.exe can misparse LF-only batch files, so keep *.bat as CRLF bytes in the repo
+# (no conversion on checkout or in the GitHub ZIP download).
+*.bat -text whitespace=cr-at-eol
+*.ps1 text eol=crlf
+*.psd1 text eol=crlf
+*.json text eol=lf
+*.md text eol=lf

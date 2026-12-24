@@ -1,0 +1,325 @@
+{
+    "taskDefinition": {
+        "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/sample-stg-intra-web:17",
+        "containerDefinitions": [
+            {
+                "name": "app",
+                "image": "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/sample/intra-web:1.4.2",
+                "cpu": 1024,
+                "memory": 3072,
+                "memoryReservation": 2048,
+                "portMappings": [
+                    {
+                        "name": "intra-web-8080-tcp",
+                        "containerPort": 8080,
+                        "hostPort": 8080,
+                        "protocol": "tcp",
+                        "appProtocol": "http"
+                    },
+                    {
+                        "name": "management",
+                        "containerPort": 9990,
+                        "hostPort": 9990,
+                        "protocol": "tcp"
+                    }
+                ],
+                "essential": true,
+                "entryPoint": [
+                    "/opt/jboss/entrypoint.sh"
+                ],
+                "command": [
+                    "standalone.sh",
+                    "-b",
+                    "0.0.0.0",
+                    "-bmanagement",
+                    "0.0.0.0",
+                    "--read-only-server-config=standalone.xml"
+                ],
+                "environment": [
+                    {
+                        "name": "TZ",
+                        "value": "Asia/Tokyo"
+                    },
+                    {
+                        "name": "APP_ENV",
+                        "value": "staging"
+                    },
+                    {
+                        "name": "DB_HOST",
+                        "value": "sample-aurora.cluster-abcdefghijkl.ap-northeast-1.rds.amazonaws.com"
+                    },
+                    {
+                        "name": "DB_PORT",
+                        "value": "3306"
+                    },
+                    {
+                        "name": "JAVA_OPTS",
+                        "value": "-Xms2048m -Xmx2048m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mnt/logs/heapdump -Djava.net.preferIPv4Stack=true -Djboss.bind.address=0.0.0.0 -Duser.timezone=Asia/Tokyo -javaagent:/opt/aws-opentelemetry-agent.jar"
+                    },
+                    {
+                        "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                        "value": "http://localhost:4317"
+                    },
+                    {
+                        "name": "OTEL_RESOURCE_ATTRIBUTES",
+                        "value": "service.name=intra-web,deployment.environment=staging"
+                    },
+                    {
+                        "name": "FEATURE_FLAGS",
+                        "value": ""
+                    }
+                ],
+                "environmentFiles": [
+                    {
+                        "value": "arn:aws:s3:::sample-config-bucket/intra-web/app.env",
+                        "type": "s3"
+                    }
+                ],
+                "mountPoints": [
+                    {
+                        "sourceVolume": "logs",
+                        "containerPath": "/mnt/logs",
+                        "readOnly": false
+                    },
+                    {
+                        "sourceVolume": "config",
+                        "containerPath": "/mnt/service-config",
+                        "readOnly": true
+                    },
+                    {
+                        "sourceVolume": "tmp",
+                        "containerPath": "/tmp",
+                        "readOnly": false
+                    }
+                ],
+                "volumesFrom": [],
+                "linuxParameters": {
+                    "initProcessEnabled": true
+                },
+                "secrets": [
+                    {
+                        "name": "DB_USER",
+                        "valueFrom": "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:sample/intra-web/db-AbCdEf:username::"
+                    },
+                    {
+                        "name": "DB_PASSWORD",
+                        "valueFrom": "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:sample/intra-web/db-AbCdEf:password::"
+                    },
+                    {
+                        "name": "API_KEY",
+                        "valueFrom": "arn:aws:ssm:ap-northeast-1:123456789012:parameter/sample/intra-web/api-key"
+                    }
+                ],
+                "dependsOn": [
+                    {
+                        "containerName": "adot-collector",
+                        "condition": "START"
+                    },
+                    {
+                        "containerName": "log-router",
+                        "condition": "HEALTHY"
+                    }
+                ],
+                "startTimeout": 180,
+                "stopTimeout": 60,
+                "user": "6301:6301",
+                "privileged": false,
+                "readonlyRootFilesystem": true,
+                "dnsServers": [],
+                "dnsSearchDomains": [],
+                "dockerSecurityOptions": [],
+                "dockerLabels": {
+                    "team": "platform",
+                    "service": "intra-web"
+                },
+                "ulimits": [
+                    {
+                        "name": "nofile",
+                        "softLimit": 65536,
+                        "hardLimit": 65536
+                    }
+                ],
+                "logConfiguration": {
+                    "logDriver": "awsfirelens",
+                    "options": {
+                        "Name": "cloudwatch_logs",
+                        "region": "ap-northeast-1",
+                        "log_group_name": "/ecs/sample/intra-web",
+                        "log_stream_prefix": "app-",
+                        "auto_create_group": "false"
+                    }
+                },
+                "healthCheck": {
+                    "command": [
+                        "CMD-SHELL",
+                        "curl -fsS http://localhost:8080/health || exit 1"
+                    ],
+                    "interval": 30,
+                    "timeout": 5,
+                    "retries": 3,
+                    "startPeriod": 120
+                },
+                "systemControls": []
+            },
+            {
+                "name": "adot-collector",
+                "image": "public.ecr.aws/aws-observability/aws-otel-collector:v0.43.1",
+                "cpu": 256,
+                "memoryReservation": 256,
+                "portMappings": [],
+                "essential": false,
+                "command": [
+                    "--config=env:AOT_CONFIG_CONTENT"
+                ],
+                "environment": [
+                    {
+                        "name": "AOT_CONFIG_CONTENT",
+                        "value": "extensions:\n  health_check:\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\nprocessors:\n  batch:\nexporters:\n  awsxray:\n    region: ap-northeast-1\nservice:\n  extensions: [health_check]\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [awsxray]\n"
+                    }
+                ],
+                "mountPoints": [],
+                "volumesFrom": [],
+                "logConfiguration": {
+                    "logDriver": "awslogs",
+                    "options": {
+                        "awslogs-group": "/ecs/sample/intra-web",
+                        "awslogs-region": "ap-northeast-1",
+                        "awslogs-stream-prefix": "adot",
+                        "mode": "non-blocking",
+                        "max-buffer-size": "25m"
+                    },
+                    "secretOptions": []
+                },
+                "systemControls": []
+            },
+            {
+                "name": "log-router",
+                "image": "public.ecr.aws/aws-observability/aws-for-fluent-bit:stable",
+                "cpu": 128,
+                "memoryReservation": 128,
+                "portMappings": [],
+                "essential": true,
+                "environment": [],
+                "mountPoints": [],
+                "volumesFrom": [],
+                "user": "0",
+                "logConfiguration": {
+                    "logDriver": "awslogs",
+                    "options": {
+                        "awslogs-group": "/ecs/sample/intra-web",
+                        "awslogs-region": "ap-northeast-1",
+                        "awslogs-stream-prefix": "firelens",
+                        "mode": "non-blocking",
+                        "max-buffer-size": "25m"
+                    },
+                    "secretOptions": []
+                },
+                "healthCheck": {
+                    "command": [
+                        "CMD-SHELL",
+                        "curl -f http://127.0.0.1:2020/api/v1/health || exit 1"
+                    ],
+                    "interval": 10,
+                    "timeout": 5,
+                    "retries": 3,
+                    "startPeriod": 30
+                },
+                "systemControls": [],
+                "firelensConfiguration": {
+                    "type": "fluentbit",
+                    "options": {
+                        "enable-ecs-log-metadata": "true",
+                        "config-file-type": "file",
+                        "config-file-value": "/fluent-bit/configs/parse-json.conf"
+                    }
+                }
+            }
+        ],
+        "family": "sample-stg-intra-web",
+        "taskRoleArn": "arn:aws:iam::123456789012:role/sample-intra-web-task-role",
+        "executionRoleArn": "arn:aws:iam::123456789012:role/sample-ecs-task-execution-role",
+        "networkMode": "awsvpc",
+        "revision": 17,
+        "volumes": [
+            {
+                "name": "logs",
+                "efsVolumeConfiguration": {
+                    "fileSystemId": "fs-0123456789abcdef0",
+                    "rootDirectory": "/",
+                    "transitEncryption": "ENABLED",
+                    "authorizationConfig": {
+                        "accessPointId": "fsap-0123456789abcdef0",
+                        "iam": "ENABLED"
+                    }
+                }
+            },
+            {
+                "name": "config",
+                "efsVolumeConfiguration": {
+                    "fileSystemId": "fs-0123456789abcdef0",
+                    "rootDirectory": "/config/intra-web",
+                    "transitEncryption": "ENABLED"
+                }
+            },
+            {
+                "name": "tmp",
+                "host": {}
+            }
+        ],
+        "status": "ACTIVE",
+        "requiresAttributes": [
+            {
+                "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+            },
+            {
+                "name": "ecs.capability.execution-role-awslogs"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.ecr-auth"
+            },
+            {
+                "name": "ecs.capability.secrets.asm.environment-variables"
+            },
+            {
+                "name": "ecs.capability.efsAuth"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.29"
+            },
+            {
+                "name": "ecs.capability.task-eni"
+            }
+        ],
+        "placementConstraints": [],
+        "compatibilities": [
+            "EC2",
+            "FARGATE",
+            "MANAGED_INSTANCES"
+        ],
+        "runtimePlatform": {
+            "cpuArchitecture": "X86_64",
+            "operatingSystemFamily": "LINUX"
+        },
+        "requiresCompatibilities": [
+            "FARGATE"
+        ],
+        "cpu": "4096",
+        "memory": "16384",
+        "ephemeralStorage": {
+            "sizeInGiB": 50
+        },
+        "registeredAt": "2026-12-22T09:05:00.456000+09:00",
+        "registeredBy": "arn:aws:sts::123456789012:assumed-role/sample-deploy-role/pipeline",
+        "enableFaultInjection": false
+    },
+    "tags": [
+        {
+            "key": "System",
+            "value": "sample"
+        },
+        {
+            "key": "担当",
+            "value": "基盤チーム"
+        }
+    ]
+}

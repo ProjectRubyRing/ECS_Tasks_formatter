@@ -1,0 +1,50 @@
+{
+  "family": "sample-stg-nightly-batch",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/sample-batch-task-role",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/sample-ecs-task-execution-role",
+  "networkMode": "awsvpc",
+  "containerDefinitions": [
+    {
+      "name": "batch",
+      "image": "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/sample/batch:2.0.0",
+      "essential": true,
+      "entryPoint": [
+        "sh",
+        "-c"
+      ],
+      "command": [
+        "/opt/batch/run.sh --job nightly --date $(date +%Y%m%d)"
+      ],
+      "environment": [
+        {
+          "name": "TZ",
+          "value": "Asia/Tokyo"
+        },
+        {
+          "name": "JOB_NAME",
+          "value": "夜間集計"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/sample/batch",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "batch",
+          "mode": "non-blocking",
+          "max-buffer-size": "25m"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "1024",
+  "memory": "2048",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  }
+}

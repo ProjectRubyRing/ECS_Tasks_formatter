@@ -1,0 +1,752 @@
+{
+  "taskDefinition": {
+    "taskDefinitionArn": "taskDefinitionArn-val-2",
+    "containerDefinitions": [
+      {
+        "name": "name-val-5",
+        "image": "image-val-6",
+        "repositoryCredentials": {
+          "credentialsParameter": "credentialsParameter-val-8"
+        },
+        "cpu": 10009,
+        "memory": 10010,
+        "memoryReservation": 10011,
+        "links": [
+          "links-val-13",
+          "links-val-14"
+        ],
+        "portMappings": [
+          {
+            "containerPort": 10017,
+            "hostPort": 10018,
+            "protocol": "tcp",
+            "name": "name-val-20",
+            "appProtocol": "http",
+            "containerPortRange": "containerPortRange-val-22",
+            "futurePortField": "future-port"
+          },
+          {
+            "containerPort": 10024,
+            "hostPort": 10025,
+            "protocol": "tcp",
+            "name": "name-val-27",
+            "appProtocol": "http",
+            "containerPortRange": "containerPortRange-val-29"
+          }
+        ],
+        "essential": true,
+        "restartPolicy": {
+          "enabled": true,
+          "ignoredExitCodes": [
+            10034,
+            10035
+          ],
+          "restartAttemptPeriod": 10036
+        },
+        "entryPoint": [
+          "entryPoint-val-38",
+          "entryPoint-val-39"
+        ],
+        "command": [
+          "command-val-41",
+          "command-val-42"
+        ],
+        "environment": [
+          {
+            "name": "name-val-45",
+            "value": "value-val-46"
+          },
+          {
+            "name": "name-val-48",
+            "value": ""
+          }
+        ],
+        "environmentFiles": [
+          {
+            "value": "value-val-52",
+            "type": "s3"
+          },
+          {
+            "value": "value-val-55",
+            "type": "s3"
+          }
+        ],
+        "mountPoints": [
+          {
+            "sourceVolume": "sourceVolume-val-59",
+            "containerPath": "containerPath-val-60",
+            "readOnly": false
+          },
+          {
+            "sourceVolume": "sourceVolume-val-63",
+            "containerPath": "containerPath-val-64",
+            "readOnly": false
+          }
+        ],
+        "volumesFrom": [
+          {
+            "sourceContainer": "sourceContainer-val-68",
+            "readOnly": false
+          },
+          {
+            "sourceContainer": "sourceContainer-val-71",
+            "readOnly": true
+          }
+        ],
+        "linuxParameters": {
+          "capabilities": {
+            "add": [
+              "add-val-76",
+              "add-val-77"
+            ],
+            "drop": [
+              "drop-val-79",
+              "drop-val-80"
+            ]
+          },
+          "devices": [
+            {
+              "hostPath": "hostPath-val-83",
+              "containerPath": "containerPath-val-84",
+              "permissions": [
+                "read",
+                "read"
+              ]
+            },
+            {
+              "hostPath": "hostPath-val-89",
+              "containerPath": "containerPath-val-90",
+              "permissions": [
+                "read",
+                "read"
+              ]
+            }
+          ],
+          "initProcessEnabled": true,
+          "sharedMemorySize": 10095,
+          "tmpfs": [
+            {
+              "containerPath": "containerPath-val-98",
+              "size": 10099,
+              "mountOptions": [
+                "mountOptions-val-101",
+                "mountOptions-val-102"
+              ]
+            },
+            {
+              "containerPath": "containerPath-val-104",
+              "size": 10105,
+              "mountOptions": [
+                "mountOptions-val-107",
+                "mountOptions-val-108"
+              ]
+            }
+          ],
+          "maxSwap": 10109,
+          "swappiness": 10110
+        },
+        "secrets": [
+          {
+            "name": "name-val-113",
+            "valueFrom": "valueFrom-val-114"
+          },
+          {
+            "name": "name-val-116",
+            "valueFrom": "valueFrom-val-117"
+          }
+        ],
+        "dependsOn": [
+          {
+            "containerName": "containerName-val-120",
+            "condition": "START"
+          },
+          {
+            "containerName": "containerName-val-123",
+            "condition": "START"
+          }
+        ],
+        "startTimeout": 10125,
+        "stopTimeout": 10126,
+        "versionConsistency": "enabled",
+        "hostname": "hostname-val-128",
+        "user": "user-val-129",
+        "workingDirectory": "workingDirectory-val-130",
+        "disableNetworking": false,
+        "privileged": true,
+        "readonlyRootFilesystem": false,
+        "dnsServers": [
+          "dnsServers-val-135",
+          "dnsServers-val-136"
+        ],
+        "dnsSearchDomains": [
+          "dnsSearchDomains-val-138",
+          "dnsSearchDomains-val-139"
+        ],
+        "extraHosts": [
+          {
+            "hostname": "hostname-val-142",
+            "ipAddress": "ipAddress-val-143"
+          },
+          {
+            "hostname": "hostname-val-145",
+            "ipAddress": "ipAddress-val-146"
+          }
+        ],
+        "dockerSecurityOptions": [
+          "dockerSecurityOptions-val-148",
+          "dockerSecurityOptions-val-149"
+        ],
+        "interactive": true,
+        "pseudoTerminal": false,
+        "dockerLabels": {
+          "mapkey152": "-val-153",
+          "MapKey153": "-val-154"
+        },
+        "ulimits": [
+          {
+            "name": "core",
+            "softLimit": 10158,
+            "hardLimit": 10159
+          },
+          {
+            "name": "core",
+            "softLimit": 10162,
+            "hardLimit": 10163
+          }
+        ],
+        "logConfiguration": {
+          "logDriver": "json-file",
+          "options": {
+            "mapkey166": "-val-167",
+            "MapKey167": "-val-168"
+          },
+          "secretOptions": [
+            {
+              "name": "name-val-171",
+              "valueFrom": "valueFrom-val-172"
+            },
+            {
+              "name": "name-val-174",
+              "valueFrom": "valueFrom-val-175"
+            }
+          ]
+        },
+        "healthCheck": {
+          "command": [
+            "command-val-178",
+            "command-val-179"
+          ],
+          "interval": 10180,
+          "timeout": 10181,
+          "retries": 10182,
+          "startPeriod": 10183
+        },
+        "systemControls": [
+          {
+            "namespace": "namespace-val-186",
+            "value": "value-val-187"
+          },
+          {
+            "namespace": "namespace-val-189",
+            "value": "value-val-190"
+          }
+        ],
+        "resourceRequirements": [
+          {
+            "value": "value-val-193",
+            "type": "GPU",
+            "sharingStrategy": {
+              "nvidiaMps": {
+                "memory": 10197,
+                "maxComputePercent": 10198
+              }
+            }
+          },
+          {
+            "value": "value-val-200",
+            "type": "GPU",
+            "sharingStrategy": {
+              "nvidiaMps": {
+                "memory": 10204,
+                "maxComputePercent": 10205
+              }
+            }
+          }
+        ],
+        "firelensConfiguration": {
+          "type": "fluentd",
+          "options": {
+            "mapkey208": "-val-209",
+            "MapKey209": "-val-210"
+          }
+        },
+        "credentialSpecs": [
+          "credentialSpecs-val-212",
+          "credentialSpecs-val-213"
+        ],
+        "futureContainerField": "future-container-値"
+      },
+      {
+        "name": "name-val-215",
+        "image": "image-val-216",
+        "repositoryCredentials": {
+          "credentialsParameter": "credentialsParameter-val-218"
+        },
+        "cpu": 10219,
+        "memory": 10220,
+        "memoryReservation": 10221,
+        "links": [
+          "links-val-223",
+          "links-val-224"
+        ],
+        "portMappings": [
+          {
+            "containerPort": 10227,
+            "hostPort": 10228,
+            "protocol": "tcp",
+            "name": "name-val-230",
+            "appProtocol": "http",
+            "containerPortRange": "containerPortRange-val-232"
+          },
+          {
+            "containerPort": 10234,
+            "hostPort": 10235,
+            "protocol": "tcp",
+            "name": "name-val-237",
+            "appProtocol": "http",
+            "containerPortRange": "containerPortRange-val-239"
+          }
+        ],
+        "essential": true,
+        "restartPolicy": {
+          "enabled": true,
+          "ignoredExitCodes": [
+            10244,
+            10245
+          ],
+          "restartAttemptPeriod": 10246
+        },
+        "entryPoint": [
+          "entryPoint-val-248",
+          "entryPoint-val-249"
+        ],
+        "command": [
+          "command-val-251",
+          "command-val-252"
+        ],
+        "environment": [
+          {
+            "name": "name-val-255",
+            "value": "value-val-256"
+          },
+          {
+            "name": "name-val-258",
+            "value": "value-val-259"
+          }
+        ],
+        "environmentFiles": [
+          {
+            "value": "value-val-262",
+            "type": "s3"
+          },
+          {
+            "value": "value-val-265",
+            "type": "s3"
+          }
+        ],
+        "mountPoints": [
+          {
+            "sourceVolume": "sourceVolume-val-269",
+            "containerPath": "containerPath-val-270",
+            "readOnly": false
+          },
+          {
+            "sourceVolume": "sourceVolume-val-273",
+            "containerPath": "containerPath-val-274",
+            "readOnly": false
+          }
+        ],
+        "volumesFrom": [
+          {
+            "sourceContainer": "sourceContainer-val-278",
+            "readOnly": false
+          },
+          {
+            "sourceContainer": "sourceContainer-val-281",
+            "readOnly": true
+          }
+        ],
+        "linuxParameters": {
+          "capabilities": {
+            "add": [
+              "add-val-286",
+              "add-val-287"
+            ],
+            "drop": [
+              "drop-val-289",
+              "drop-val-290"
+            ]
+          },
+          "devices": [
+            {
+              "hostPath": "hostPath-val-293",
+              "containerPath": "containerPath-val-294",
+              "permissions": [
+                "read",
+                "read"
+              ]
+            },
+            {
+              "hostPath": "hostPath-val-299",
+              "containerPath": "containerPath-val-300",
+              "permissions": [
+                "read",
+                "read"
+              ]
+            }
+          ],
+          "initProcessEnabled": true,
+          "sharedMemorySize": 10305,
+          "tmpfs": [
+            {
+              "containerPath": "containerPath-val-308",
+              "size": 10309,
+              "mountOptions": [
+                "mountOptions-val-311",
+                "mountOptions-val-312"
+              ]
+            },
+            {
+              "containerPath": "containerPath-val-314",
+              "size": 10315,
+              "mountOptions": [
+                "mountOptions-val-317",
+                "mountOptions-val-318"
+              ]
+            }
+          ],
+          "maxSwap": 10319,
+          "swappiness": 10320
+        },
+        "secrets": [],
+        "dependsOn": [
+          {
+            "containerName": "containerName-val-330",
+            "condition": "START"
+          },
+          {
+            "containerName": "containerName-val-333",
+            "condition": "START"
+          }
+        ],
+        "startTimeout": 10335,
+        "stopTimeout": 10336,
+        "versionConsistency": "enabled",
+        "hostname": null,
+        "user": "user-val-339",
+        "workingDirectory": "workingDirectory-val-340",
+        "disableNetworking": false,
+        "privileged": true,
+        "readonlyRootFilesystem": false,
+        "dnsServers": [
+          "dnsServers-val-345",
+          "dnsServers-val-346"
+        ],
+        "dnsSearchDomains": [
+          "dnsSearchDomains-val-348",
+          "dnsSearchDomains-val-349"
+        ],
+        "extraHosts": [
+          {
+            "hostname": "hostname-val-352",
+            "ipAddress": "ipAddress-val-353"
+          },
+          {
+            "hostname": "hostname-val-355",
+            "ipAddress": "ipAddress-val-356"
+          }
+        ],
+        "dockerSecurityOptions": [
+          "dockerSecurityOptions-val-358",
+          "dockerSecurityOptions-val-359"
+        ],
+        "interactive": true,
+        "pseudoTerminal": false,
+        "dockerLabels": {
+          "mapkey362": "-val-363",
+          "MapKey363": "-val-364"
+        },
+        "ulimits": [
+          {
+            "name": "core",
+            "softLimit": 10368,
+            "hardLimit": 10369
+          },
+          {
+            "name": "core",
+            "softLimit": 10372,
+            "hardLimit": 10373
+          }
+        ],
+        "logConfiguration": {
+          "logDriver": "json-file",
+          "options": {
+            "mapkey376": "-val-377",
+            "MapKey377": "-val-378"
+          },
+          "secretOptions": [
+            {
+              "name": "name-val-381",
+              "valueFrom": "valueFrom-val-382"
+            },
+            {
+              "name": "name-val-384",
+              "valueFrom": "valueFrom-val-385"
+            }
+          ]
+        },
+        "healthCheck": {},
+        "systemControls": [
+          {
+            "namespace": "namespace-val-396",
+            "value": "value-val-397"
+          },
+          {
+            "namespace": "namespace-val-399",
+            "value": "value-val-400"
+          }
+        ],
+        "resourceRequirements": [
+          {
+            "value": "value-val-403",
+            "type": "GPU",
+            "sharingStrategy": {
+              "nvidiaMps": {
+                "memory": 10407,
+                "maxComputePercent": 10408
+              }
+            }
+          },
+          {
+            "value": "value-val-410",
+            "type": "GPU",
+            "sharingStrategy": {
+              "nvidiaMps": {
+                "memory": 10414,
+                "maxComputePercent": 10415
+              }
+            }
+          }
+        ],
+        "firelensConfiguration": {
+          "type": "fluentd",
+          "options": {
+            "mapkey418": "-val-419",
+            "MapKey419": "-val-420"
+          }
+        },
+        "credentialSpecs": [
+          "credentialSpecs-val-422",
+          "credentialSpecs-val-423"
+        ]
+      }
+    ],
+    "family": "all-fields",
+    "taskRoleArn": "taskRoleArn-val-425",
+    "executionRoleArn": "executionRoleArn-val-426",
+    "networkMode": "bridge",
+    "revision": 1,
+    "volumes": [
+      {
+        "name": "name-val-431",
+        "host": {
+          "sourcePath": "sourcePath-val-433"
+        },
+        "dockerVolumeConfiguration": {
+          "scope": "task",
+          "autoprovision": true,
+          "driver": "driver-val-437",
+          "driverOpts": {
+            "mapkey438": "-val-439",
+            "MapKey439": "-val-440"
+          },
+          "labels": {
+            "mapkey441": "-val-442",
+            "MapKey442": "-val-443"
+          }
+        },
+        "efsVolumeConfiguration": {
+          "fileSystemId": "fileSystemId-val-445",
+          "rootDirectory": "rootDirectory-val-446",
+          "transitEncryption": "ENABLED",
+          "transitEncryptionPort": 10448,
+          "authorizationConfig": {
+            "accessPointId": "accessPointId-val-450",
+            "iam": "ENABLED"
+          }
+        },
+        "s3filesVolumeConfiguration": {
+          "fileSystemArn": "fileSystemArn-val-453",
+          "rootDirectory": "rootDirectory-val-454",
+          "transitEncryptionPort": 10455,
+          "accessPointArn": "accessPointArn-val-456"
+        },
+        "fsxWindowsFileServerVolumeConfiguration": {
+          "fileSystemId": "fileSystemId-val-458",
+          "rootDirectory": "rootDirectory-val-459",
+          "authorizationConfig": {
+            "credentialsParameter": "credentialsParameter-val-461",
+            "domain": "domain-val-462"
+          }
+        },
+        "configuredAtLaunch": false
+      },
+      {
+        "name": "name-val-465",
+        "host": {
+          "sourcePath": "sourcePath-val-467"
+        },
+        "dockerVolumeConfiguration": {
+          "scope": "task",
+          "autoprovision": true,
+          "driver": "driver-val-471",
+          "driverOpts": {
+            "mapkey472": "-val-473",
+            "MapKey473": "-val-474"
+          },
+          "labels": {
+            "mapkey475": "-val-476",
+            "MapKey476": "-val-477"
+          }
+        },
+        "efsVolumeConfiguration": {
+          "fileSystemId": "fileSystemId-val-479",
+          "rootDirectory": "rootDirectory-val-480",
+          "transitEncryption": "ENABLED",
+          "transitEncryptionPort": 10482,
+          "authorizationConfig": {
+            "accessPointId": "accessPointId-val-484",
+            "iam": "ENABLED"
+          }
+        },
+        "s3filesVolumeConfiguration": {
+          "fileSystemArn": "fileSystemArn-val-487",
+          "rootDirectory": "rootDirectory-val-488",
+          "transitEncryptionPort": 10489,
+          "accessPointArn": "accessPointArn-val-490"
+        },
+        "fsxWindowsFileServerVolumeConfiguration": {
+          "fileSystemId": "fileSystemId-val-492",
+          "rootDirectory": "rootDirectory-val-493",
+          "authorizationConfig": {
+            "credentialsParameter": "credentialsParameter-val-495",
+            "domain": "domain-val-496"
+          }
+        },
+        "configuredAtLaunch": false
+      }
+    ],
+    "status": "ACTIVE",
+    "requiresAttributes": [
+      {
+        "name": "name-val-501",
+        "value": "value-val-502",
+        "targetType": "container-instance",
+        "targetId": "targetId-val-504"
+      },
+      {
+        "name": "name-val-506",
+        "value": "value-val-507",
+        "targetType": "container-instance",
+        "targetId": "targetId-val-509"
+      }
+    ],
+    "placementConstraints": [
+      {
+        "type": "memberOf",
+        "expression": "expression-val-513"
+      },
+      {
+        "type": "memberOf",
+        "expression": "expression-val-516"
+      }
+    ],
+    "compatibilities": [
+      "EC2",
+      "EC2"
+    ],
+    "runtimePlatform": {
+      "cpuArchitecture": "X86_64",
+      "operatingSystemFamily": "WINDOWS_SERVER_2019_FULL"
+    },
+    "requiresCompatibilities": [
+      "EC2",
+      "EC2"
+    ],
+    "cpu": "1024",
+    "memory": ".5 GB",
+    "inferenceAccelerators": [
+      {
+        "deviceName": "deviceName-val-530",
+        "deviceType": "deviceType-val-531"
+      },
+      {
+        "deviceName": "deviceName-val-533",
+        "deviceType": "deviceType-val-534"
+      }
+    ],
+    "pidMode": "host",
+    "ipcMode": "host",
+    "proxyConfiguration": {
+      "type": "APPMESH",
+      "containerName": "containerName-val-539",
+      "properties": [
+        {
+          "name": "name-val-542",
+          "value": "value-val-543"
+        },
+        {
+          "name": "name-val-545",
+          "value": "value-val-546"
+        }
+      ]
+    },
+    "registeredAt": 1766226277.123,
+    "deregisteredAt": 1766226278.123,
+    "deleteRequestedAt": 1766226279.123,
+    "registeredBy": "registeredBy-val-550",
+    "ephemeralStorage": {
+      "sizeInGiB": 10552
+    },
+    "enableFaultInjection": false,
+    "trustedExecutionConfiguration": {
+      "isolationMode": "SHARED",
+      "attestationPolicy": "attestationPolicy-val-556"
+    },
+    "futureTaskField": {
+      "nested": [
+        {
+          "a": "future-1",
+          "b": [
+            1,
+            2
+          ]
+        },
+        {
+          "a": "future-2",
+          "b": []
+        }
+      ],
+      "flag": null
+    },
+    "futureEmpty": []
+  },
+  "tags": [
+    {
+      "key": "k1",
+      "value": "v1"
+    }
+  ],
+  "futureEnvelopeField": "future-envelope",
+  "failures": []
+}
